@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Dere Are You?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0f0c1f 0%, #1a1436 50%, #2d1b4e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(138, 43, 226, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(75, 0, 130, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            width: 100%;
+            background: rgba(15, 12, 31, 0.8);
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            border-radius: 12px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff006e, #8338ec, #3a86ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1em;
+            font-weight: 400;
+        }
+
+        .quiz-content {
+            display: none;
+        }
+
+        .quiz-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .question-number {
+            color: #8338ec;
+            font-size: 0.95em;
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question {
+            font-size: 1.4em;
+            color: #fff;
+            margin-bottom: 30px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 16px 20px;
+            background: rgba(51, 51, 102, 0.2);
+            border: 2px solid rgba(138, 43, 226, 0.2);
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .option:hover {
+            border-color: rgba(138, 43, 226, 0.6);
+            background: rgba(51, 51, 102, 0.4);
+            transform: translateX(4px);
+        }
+
+        .option:hover::before {
+            left: 100%;
+        }
+
+        .option.selected {
+            background: rgba(138, 43, 226, 0.3);
+            border-color: #8338ec;
+            color: #fff;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(138, 43, 226, 0.2);
+            border-radius: 2px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff006e, #8338ec, #3a86ff);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #8338ec, #ff006e);
+            color: white;
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(131, 56, 236, 0.4);
+        }
+
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-prev {
+            background: rgba(138, 43, 226, 0.2);
+            color: #fff;
+            flex: 1;
+            max-width: 200px;
+            border: 1px solid rgba(138, 43, 226, 0.4);
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background: rgba(138, 43, 226, 0.35);
+        }
+
+        .btn-prev:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            text-align: center;
+        }
+
+        .result-container.active {
+            display: block;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .result-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8em;
+            font-weight: 900;
+            color: #ff006e;
+            margin: 30px 0 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .result-emoji {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: bounce 0.6s ease-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .result-description {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.05em;
+            line-height: 1.7;
+            margin: 20px 0 30px;
+            background: rgba(51, 51, 102, 0.2);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #8338ec;
+        }
+
+        .traits-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 30px 0;
+        }
+
+        .trait {
+            padding: 12px;
+            background: rgba(138, 43, 226, 0.15);
+            border-radius: 6px;
+            color: #ccc;
+            font-size: 0.95em;
+            border: 1px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #3a86ff, #8338ec);
+            color: white;
+            padding: 14px 40px;
+            margin-top: 20px;
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(58, 134, 255, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 2.2em;
+            }
+
+            .question {
+                font-size: 1.15em;
+            }
+
+            .traits-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-title {
+                font-size: 2em;
+            }
+
+            .buttons {
+                gap: 8px;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>What Dere Are You?</h1>
+            <p class="subtitle">Discover your anime personality archetype</p>
+        </div>
+
+        <div id="quizSection">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="quiz-content active" id="quiz0">
+                <div class="question-number">Question 1 of 10</div>
+                <div class="question">Someone compliments you in public. How do you react?</div>
+                <div class="options">
+                    <button class="option" data-value="tsundere">You blush and deny it, insisting it's no big deal</button>
+                    <button class="option" data-value="deredere">You smile warmly and thank them genuinely</button>
+                    <button class="option" data-value="kuudere">You nod coolly and change the subject immediately</button>
+                    <button class="option" data-value="yandere">You feel a rush of intense joy and want to reciprocate</button>
+                    <button class="option" data-value="dandere">You get flustered and barely whisper a thanks</button>
+                </div>
+            </div>
+
+            <div class="quiz-content" id="quiz1">
+                <div class="question-number">Question 2 of 10</div>
+                <div class="question">Your crush does something that bothers you. What do you do?</div>
+                <div class="options">
+                    <button class="option" data-value="tsundere">Criticize them harshly, even though you care deeply</button>
+                    <button class="option" data-value="deredere">Talk to them openly and work it out together</button>
+                    <button class="option" data-value="kuudere">Analyze the situation logically and express concerns calmly</button>
+                    <button class="option" data-value="yandere">Feel betrayed and become obsessive about fixing things</button>
+                    <button class="option" data-value="dandere">Stay quiet and avoid confrontation</button>
+                </div>
+            </div>
+
+            <div class="quiz-content" id="quiz2">
+                <div class="question-number">Question 3 of 10</div>
+                <div class="question">What's your ideal way to spend time with someone you like?</div>
+                <div class="options">
+                    <button class="option" data-value="tsundere">Bickering and competitive activities that mask your feelings</button>
+                    <button class="option" data-value="deredere">Genuine quality time, deep conversations, shared experiences</button>
+                    <button class="option" data-value="kuudere">Comfortable silence or intellectual discussions</button>
+                    <button class="option" data-value="yandere">Exclusive, intense moments where it's just the two of you</button>
+                    <button class="option" data-value="dandere">Quiet, low-pressure activities together</button>
+                </div>
+            </div>
+
+            <div class="quiz-content" id="quiz3">
+                <div class="question-number">Question 4 of 10</div>
+                <div class="question">How do you express affection?</div>
+                <div class="options">
+                    <button class="option" data-value="tsundere">Through teasing and creating situations to be near them</button>
+                    <button class="option" data-value="deredere">Openly, warmly, and consistently</button>
+                    <button class="option" data-value="kuudere">Through small, subtle actions and rare sincere moments</button>
+                    <button class="option" data-value="yandere">Intensely, possessively, and sometimes overwhelming</button>
+                    <button class="option" data-value="dandere">Shyly through small gestures and blushes</button>
+                </div>
+            </div>
+
+            <div class="quiz-content" id="quiz4">
+                <div class="question-number">Question 5 of 10</div>
+                <div class="question">When you're sad or upset, you tend to:</div>
+                <div class="options">
+                    <button class="option" data-value="tsundere">Act irritable or push people away while needing them</button>
+                    <button class="option" data-value="deredere">Openly share your feelings and seek support</button>
+                    <button class="option" data-value="kuudere">Internalize it and deal with it alone stoically</button>
+                    <button class="option" data-value="yandere">Become clingy and need constant reassurance</button>
+                    <button class="option" data-value="dandere">Withdraw quietly and hope someone notices</button>
+                </div>
+            </div>
+
+            <div class="quiz-content" id="quiz5">
+                <div class="question-number">Question 6 of 10</div>
+                <div class="question">What's your biggest relationship fear?</div>
+                <div class="options">
+                    <button class="option" data-value="tsundere">Being vulnerable and having them see the real you</button>
+                    <button class="option" data-value="deredere">Losing your connection or hurting the other person</button>
+                    <button class="option" data-value="kuudere">Losing your independence or emotional control</button>
+                    <button class="option" data-value="yandere">Them leaving you or abandoning you</button>
+                    <button class="option" data-value="dandere">Rejection or not being good enough</button>
+                </div>
+            </div>
+
+            <div class="quiz-content" id="quiz6">
+                <div class="question-number">Question 7 of 10</div>
+                <div class="question">How do you handle jealousy?</div>
+                <div class="options">
+                    <button class="option" data-value="tsundere">Show it through irritation or competitive behavior</button>
+                    <button class="option" data-value="deredere">Address it directly and honestly</button>
+                    <button class="option" data-value="kuudere">Keep it hidden and rationalize it away</button>
+                    <button class="option" data-value="yandere">Intensely and sometimes irrationally</button>
+                    <button class="option" data-value="dandere">Suppress it silently and suffer</button>
+                </div>
+            </div>
+
+            <div class="quiz-content" id="quiz7">
+                <div class="question-number">Question 8 of 10</div>
+                <div class="question">When someone tries to get close to you emotionally:</div>
+                <div class="options">
+                    <button class="option" data-value="tsundere">You resist at first, then slowly warm up</button>
+                    <button class="option" data-value="deredere">You welcome them with open arms</button>
+                    <button class="option" data-value="kuudere">You keep emotional distance and maintain boundaries</button>
+                    <button class="option" data-value="yandere">You pull them in deeply and create intense bonds</button>
+                    <button class="option" data-value="dandere">You're nervous but secretly happy</button>
+                </div>
+            </div>
+
+            <div class="quiz-content" id="quiz8">
+                <div class="question-number">Question 9 of 10</div>
+                <div class="question">What would others say about your love style?</div>
+                <div class="options">
+                    <button class="option" data-value="tsundere">Complicated, contradictory, but genuinely caring</button>
+                    <button class="option" data-value="deredere">Sweet, affectionate, and devoted</button>
+                    <button class="option" data-value="kuudere">Cool, detached, but reliable and thoughtful</button>
+                    <button class="option" data-value="yandere">All-consuming, intense, sometimes overwhelming</button>
+                    <button class="option" data-value="dandere">Shy, quiet, but deeply loyal</button>
+                </div>
+            </div>
+
+            <div class="quiz-content" id="quiz9">
+                <div class="question-number">Question 10 of 10</div>
+                <div class="question">What's your core strength in relationships?</div>
+                <div class="options">
+                    <button class="option" data-value="tsundere">Your unwavering loyalty hidden beneath the surface</button>
+                    <button class="option" data-value="deredere">Your genuine warmth and ability to make others feel loved</button>
+                    <button class="option" data-value="kuudere">Your stability, logic, and dependable presence</button>
+                    <button class="option" data-value="yandere">Your passionate devotion and intensity</button>
+                    <button class="option" data-value="dandere">Your gentle nature and thoughtful care</button>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn-prev" id="prevBtn" onclick="prevQuestion()" disabled>← Previous</button>
+                <button class="btn-next" id="nextBtn" onclick="nextQuestion()" disabled>Next →</button>
+            </div>
+        </div>
+
+        <div class="result-container" id="resultSection">
+            <div id="result"></div>
+            <button class="btn-restart" onclick="restartQuiz()">Take Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = 10;
+        let currentQuestion = 0;
+        let answers = {};
+        
+        const dereInfo = {
+            tsundere: {
+                emoji: '😤💕',
+                title: 'TSUNDERE',
+                description: 'You\'re tough on the outside but soft on the inside. You hide your true feelings behind sarcasm and biting remarks, but those close to you know how deeply you care.',
+                traits: ['Sarcastic', 'Protective', 'Loyal', 'Defensive', 'Caring', 'Competitive']
+            },
+            deredere: {
+                emoji: '😍✨',
+                title: 'DEREDERE',
+                description: 'You\'re genuinely sweet and loving, wearing your heart on your sleeve. You bring warmth and positivity wherever you go, and people feel valued in your presence.',
+                traits: ['Affectionate', 'Warm', 'Genuine', 'Devoted', 'Optimistic', 'Open-hearted']
+            },
+            kuudere: {
+                emoji: '😐💙',
+                title: 'KUUDERE',
+                description: 'Cool and collected, you express love through actions rather than words. You\'re reliable and thoughtful, even if you rarely show your emotions overtly.',
+                traits: ['Calm', 'Logical', 'Reliable', 'Subtle', 'Independent', 'Thoughtful']
+            },
+            yandere: {
+                emoji: '😍🔪',
+                title: 'YANDERE',
+                description: 'You love with passionate intensity. When you care about someone, it\'s all-consuming and all-in. Your devotion knows no bounds, though it can overwhelm others.',
+                traits: ['Passionate', 'Intense', 'Devoted', 'Obsessive', 'Protective', 'Possessive']
+            },
+            dandere: {
+                emoji: '🥺💕',
+                title: 'DANDERE',
+                description: 'Shy and quiet, you\'re often overlooked, but those who take the time to know you discover a genuinely caring soul. You show love through small, thoughtful gestures.',
+                traits: ['Shy', 'Gentle', 'Loyal', 'Quiet', 'Thoughtful', 'Kind']
+            }
+        };
+
+        function showQuestion(n) {
+            const quizItems = document.querySelectorAll('.quiz-content');
+            quizItems.forEach((item, index) => {
+                item.classList.remove('active');
+                if (index === n) {
+                    item.classList.add('active');
+                }
+            });
+
+            document.getElementById('prevBtn').disabled = n === 0;
+            document.getElementById('nextBtn').disabled = !answers[n];
+            
+            const progress = ((n + 1) / questions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        function showResult() {
+            const counts = {};
+            for (let dere in dereInfo) {
+                counts[dere] = 0;
+            }
+            
+            for (let ans in answers) {
+                counts[answers[ans]]++;
+            }
+            
+            let topDere = 'deredere';
+            let topCount = 0;
+            for (let dere in counts) {
+                if (counts[dere] > topCount) {
+                    topCount = counts[dere];
+                    topDere = dere;
+                }
+            }
+            
+            const info = dereInfo[topDere];
+            let resultHTML = `
+                <div class="result-emoji">${info.emoji}</div>
+                <div class="result-title">${info.title}</div>
+                <div class="result-description">${info.description}</div>
+                <div style="color: rgba(255, 255, 255, 0.6); font-size: 0.95em; margin-bottom: 20px;">Your personality traits:</div>
+                <div class="traits-grid">
+                    ${info.traits.map(trait => `<div class="trait">✦ ${trait}</div>`).join('')}
+                </div>
+            `;
+            
+            document.getElementById('result').innerHTML = resultHTML;
+            document.getElementById('quizSection').style.display = 'none';
+            document.getElementById('resultSection').classList.add('active');
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = {};
+            document.getElementById('quizSection').style.display = 'block';
+            document.getElementById('resultSection').classList.remove('active');
+            showQuestion(0);
+        }
+
+        // Add click handlers to options
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('option')) {
+                const dereValue = e.target.getAttribute('data-value');
+                answers[currentQuestion] = dereValue;
+                
+                document.querySelectorAll(`#quiz${currentQuestion} .option`).forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                e.target.classList.add('selected');
+                
+                document.getElementById('nextBtn').disabled = false;
+            }
+        });
+
+        // Initialize
+        showQuestion(0);
+    </script>
+</body>
+</html>
